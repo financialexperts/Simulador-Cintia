@@ -114,6 +114,7 @@ Pra os links do e-mail (trocar a senha, confirmar a conta) e o **Continuar com o
 
 ```
 index.html                      a página: a abertura, as 2 abas e o botão do professor
+imagem-slide-cintia.png         a imagem do sistema para o slide da aula (fundo transparente; não é usada na página)
 frontend/
   css/styles.css                o visual da Financial Experts (o mesmo do Simulador do carro):
                                 cores, cartões, botões, ícones animados e o login
