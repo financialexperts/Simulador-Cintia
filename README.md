@@ -81,7 +81,7 @@ No cenário 1, o saldo volta a ser positivo no **mês 26**: no mês 25 ainda fal
 
 ### Acessibilidade
 
-- Os textos do simulador passam de 4,5:1 de contraste nos dois temas (a tela de entrar tem as cores dos outros sistemas). No gráfico, o verde e o vermelho passam de 3:1, e quem não distingue as cores tem o lado da linha do zero e o sinal de menos. Todos os valores do gráfico estão na planilha.
+- Os textos do simulador passam de 4,5:1 de contraste nos dois temas (a tela de entrar também). No gráfico, o verde e o vermelho passam de 3:1, e quem não distingue as cores tem o lado da linha do zero e o sinal de menos. Todos os valores do gráfico estão na planilha.
 - As formas de pagamento, os meses e o seletor são botões de rádio de verdade: funcionam com as setas do teclado. O que não cabe fica desativado e tem o motivo escrito.
 - O saldo é anunciado pelo leitor de tela a cada escolha.
 - Quem pede menos movimento no sistema operacional não vê animação nenhuma.
@@ -91,6 +91,8 @@ No cenário 1, o saldo volta a ser positivo no **mês 26**: no mês 25 ainda fal
 ## O login e o banco
 
 A página abre numa tela de **Entrar / Criar conta**, a mesma do Simulador do carro, e com o **mesmo banco**: o projeto Supabase `xorqsuqjmvkyzgagdxfz`, em [`frontend/js/config.js`](frontend/js/config.js). O simulador só aparece depois que o aluno entra.
+
+A tela de entrar tem dois lados. Num fica a **capa**, que é só deste sistema: o nome, um título, uma frase, dois celulares com telas de verdade e uma figura. No outro, o **cartão de entrar**, igual em todos os sistemas. O visual é o `frontend/css/login.css`, uma **cópia idêntica em todos**: o que mudar num, copie pros outros. Os textos ficam nos `data-*` do `<section id="view-auth">`, no `index.html`, e as imagens, em `frontend/img/login/`: `cintia-…` (`-1` é o celular da frente, `-2` o de trás, cada um no claro e no escuro, e `-figura`). Os celulares são fotos das telas: se uma delas mudar muito, troque o arquivo por uma foto nova, com o mesmo nome e o mesmo tamanho.
 
 ### Onde fica guardado
 
@@ -121,6 +123,9 @@ frontend/
   css/tela-cheia.css            a janela da planilha em tela cheia (a mesma no Fluxo de Caixa)
   css/cintia.css                o visual que é só desta página
   img/                          logos, favicon e o rosto da Cíntia (dos slides da aula)
+  css/login.css                 a tela de entrar (a mesma em todos os sistemas)
+  img/login/                    as imagens da capa da tela de entrar
+  img/link-*.jpg                a imagem da prévia do link (WhatsApp)
   js/config.js                  o projeto Supabase do login (o mesmo dos outros sistemas)
   js/supabaseClient.js          liga o cliente do Supabase (cópia idêntica)
   js/auth.js                    a tela de entrar / criar conta / esqueci a senha
@@ -159,7 +164,7 @@ Os arquivos em `backend/js/` não tocam no DOM: são os dados e as contas.
 | As cores do saldo | `--pos` e `--neg`, no começo do `frontend/css/cintia.css` |
 | Os textos fixos (o título, o que fazer, o rodapé) | o `index.html` |
 | A tabela e o nome da folha no banco | `TABLE` e `SHEET`, em `frontend/js/sync.js` |
-| **Login:** os textos da tela de entrar | `markup()`, em `frontend/js/auth.js` |
+| **Login:** os textos da capa da tela de entrar | `data-tag`, `data-title` e `data-text`, no `<section id="view-auth">` do `index.html` |
 
 ---
 
