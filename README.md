@@ -37,7 +37,16 @@ Embaixo, **o mês**: de 1 a 12 para a compra à vista e de 1 a 7 para a 1ª das 
 - **4 números**: o total das compras (e quanto seria à vista), os juros das parcelas, o saldo no mês 12 e quanto do salário vai para as parcelas no mês mais pesado (o "comprometimento de renda" da aula).
 - **Um aviso**, nos meses em que ela gasta mais do que ganha (e usa o que guardou) ou em que sobra menos de R$ 100.
 - **O gráfico do saldo acumulado**, uma coluna por mês. O traço cinza é o saldo que ela teria se não comprasse nada. Tocar num mês (ou usar as setas) mostra o saldo e a sobra dele e leva a planilha até a coluna.
-- **A planilha**, inspirada na do Fluxo de Caixa: um gasto por linha, um mês por coluna, com a primeira coluna fixa. Cada item comprado ganha a sua linha.
+- **A planilha**, inspirada na do Fluxo de Caixa: um gasto por linha, um mês por coluna, com a primeira coluna fixa. Cada item comprado ganha a sua linha. O botão **Expandir** abre ela em tela cheia.
+
+**A planilha em tela cheia.** A planilha sai do cartão, entra na janela e volta pro lugar ao fechar (não é uma cópia), então tudo o que funciona nela funciona igual ali.
+
+- **O tamanho**: ao abrir, ela já vem com todos os meses na tela, quando dá pra ler. Os botões **−** e **+** (ou dois dedos, em pinça) mudam o tamanho, e o **Ver tudo** encaixa todos os meses na largura. Com meses demais pra caber, o botão diz **Ver mais**.
+- **Virar a tela** (só em celular e tablet): no Android, o navegador entra em tela cheia e trava deitado. O iPhone não deixa um site fazer isso, então a janela é que gira e o aluno vira o celular; funciona mesmo com a rotação da tela bloqueada.
+- **Fechar**: o botão, o Esc do teclado ou o "voltar" do celular (que não sai da página).
+- O saldo acumulado fica preso embaixo e os meses, em cima. Com a pandemia na tela, o seletor (**O plano** / **Com a pandemia**) vai junto.
+
+O código fica em `frontend/js/tela-cheia.js` e `frontend/css/tela-cheia.css`, a **mesma cópia do Fluxo de Caixa**: o que mudar num, copie pro outro.
 
 ### A pandemia (o botão "Professor")
 
@@ -108,6 +117,7 @@ index.html                      a página: a abertura, as 2 abas e o botão do p
 frontend/
   css/styles.css                o visual da Financial Experts (o mesmo do Simulador do carro):
                                 cores, cartões, botões, ícones animados e o login
+  css/tela-cheia.css            a janela da planilha em tela cheia (a mesma no Fluxo de Caixa)
   css/cintia.css                o visual que é só desta página
   img/                          logos, favicon e o rosto da Cíntia (dos slides da aula)
   js/config.js                  o projeto Supabase do login (o mesmo dos outros sistemas)
@@ -123,6 +133,7 @@ frontend/
   js/dialog.js                  a janela da surpresa e das confirmações
   js/chart.js                   o gráfico do saldo acumulado
   js/compras-view.js            a aba Compras
+  js/tela-cheia.js              o botão "Expandir": tela cheia, tamanho e virar a tela (idem)
   js/fluxo-view.js              a aba Fluxo de caixa (o plano e a pandemia)
   js/cintia-app.js              liga tudo: as abas, o professor e o apagar
 backend/

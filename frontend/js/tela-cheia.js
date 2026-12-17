@@ -15,7 +15,7 @@
 
   var MIN = 0.4, MAX = 2.4;      // os limites do tamanho da planilha
   var PASSO = 1.15;              // quanto cada toque no − e no + muda
-  var LARGA = 620;               // a partir daqui, os botões cabem no alto
+  var LARGA = 860;               // em pé, a partir daqui os botões cabem no alto
   var BAIXA = 480;               // celular deitado: barras mais finas
 
   var doc = global.document;
@@ -88,7 +88,7 @@
     if (st.modo === "tudo") return aplicar(cabe);
     var deitado = st.toque && st.lw > st.lh;
     if (cabe >= 1) return aplicar(Math.min(cabe, 1.35));
-    if (cabe >= (deitado ? 0.6 : 0.8)) return aplicar(cabe);
+    if (cabe >= (deitado ? 0.55 : 0.8)) return aplicar(cabe);
     aplicar(deitado ? 0.8 : 1);
   }
 
@@ -140,7 +140,7 @@
     st.dentro.style.width = lw + "px";
     st.dentro.style.height = lh + "px";
     st.dentro.style.transform = deLado ? "translateX(" + w + "px) rotate(90deg)" : "";
-    st.dentro.classList.toggle("is-larga", lw >= LARGA);
+    st.dentro.classList.toggle("is-larga", (lw > lh && !st.digitando) || lw >= LARGA);
     st.dentro.classList.toggle("is-baixa", lh < BAIXA);
     st.dentro.classList.toggle("is-digitando", !!st.digitando);
     // digitando, o texto volta pelo menos ao tamanho normal

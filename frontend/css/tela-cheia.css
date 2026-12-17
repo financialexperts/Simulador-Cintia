@@ -35,7 +35,7 @@
 .tc__btn--ico{padding:0}
 .tc__btn--ico span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .tc__btn--fechar{grid-area:fechar}
-.tc__ferr [data-tc="tudo"],.tc__btn--virar{flex:1}
+.tc__ferr [data-tc="tudo"],.tc__btn--virar{flex:1 1 auto}
 .tc__btn--virar{border-color:var(--accent);background:var(--accent);color:var(--accent-contrast)}
 @media (hover:hover){.tc__btn--virar:hover:not(:disabled){border-color:var(--accent-hover);background:var(--accent-hover)}}
 
@@ -53,6 +53,11 @@
 .is-larga.is-baixa .tc__btn--ico{padding:0}
 .is-larga.is-baixa .tc__titulo{font-size:15px}
 .is-larga.is-baixa :is(.tc__btn--virar,.tc__btn--fechar) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* os celulares mais estreitos (320px): os botões sem o desenho */
+@media (max-width:345px){
+  .tc__dentro:not(.is-larga) .tc__ferr .tc__btn:not(.tc__btn--ico){padding:0 8px;font-size:13px}
+  .tc__dentro:not(.is-larga) .tc__ferr .tc__btn:not(.tc__btn--ico) .tc-ico{display:none}
+}
 /* digitando no celular: só o título e a planilha em cima do teclado */
 .is-digitando :is(.tc__extra,.tc__ferr){display:none}
 
