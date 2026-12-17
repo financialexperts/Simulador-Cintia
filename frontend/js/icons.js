@@ -19,6 +19,7 @@
     barras: '<path d="M3 3v18h18"/><path class="ico-barras" d="M8 17v-4M12.5 17V8M17 17v-6.5"/>',
 
     // o fluxo de caixa
+    expandir: '<path d="M14.5 4H20v5.5M9.5 20H4v-5.5M20 4l-6.5 6.5M4 20l6.5-6.5"/>',
     planilha: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.3h18M3 14.6h18M9 4v16"/>',
     alerta: '<path d="M12 3.5 21.5 20h-19z"/><path class="ico-mark" d="M12 9.8v4.6M12 17.1h.01"/>',
     info: '<circle cx="12" cy="12" r="9"/><path class="ico-mark" d="M12 11v5M12 8h.01"/>',

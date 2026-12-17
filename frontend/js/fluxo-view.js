@@ -6,6 +6,7 @@
   var Format = global.Format;
   var Icons = global.Icons;
   var Chart = global.SaldoChart;
+  var TelaCheia = global.TelaCheia;
 
   // A aba "Fluxo de caixa": o resumo das compras, o gráfico do saldo
   // acumulado e a planilha (inspirada na do Fluxo de Caixa: um gasto por
@@ -79,11 +80,12 @@
       "</div>" +
 
       '<div class="card folha">' +
-        '<div class="folha__head"><h3 class="bloco__titulo">Planilha mês a mês</h3><p class="folha__un">Valores em R$</p></div>' +
+        '<div class="folha__head"><div><h3 class="bloco__titulo">Planilha mês a mês</h3><p class="folha__un">Valores em R$</p></div>' +
+          '<button class="btn btn--ghost glass btn--sm tc-abrir" type="button" data-expandir aria-haspopup="dialog">' + Icons.svg("expandir") + "Expandir</button></div>" +
         '<div class="folha__scroll" data-scroll tabindex="0" role="region" aria-label="Planilha do fluxo de caixa, mês a mês">' +
           '<table class="sheet"><thead data-thead></thead><tbody data-tbody></tbody></table>' +
         "</div>" +
-        '<p class="folha__dica" aria-hidden="true">Arraste para o lado para ver os outros meses</p>' +
+        '<p class="folha__dica" aria-hidden="true">Arraste para o lado ou toque em Expandir para ver todos os meses</p>' +
       "</div>" +
 
       '<details class="card cenarios" data-cenarios hidden>' +
@@ -239,6 +241,7 @@
     rows += linha("sheet__row--saldo", "Saldo acumulado", "", function (x) { return x.saldo; });
     setHTML($("[data-tbody]"), rows);
     marcarColuna();
+    TelaCheia.ajustar();
   }
 
   function marcarColuna() {
@@ -252,9 +255,10 @@
     var box = $("[data-scroll]");
     var col = $('[data-thead] [data-m="' + mes[cenario] + '"]');
     if (!box.clientWidth || !col) return;
-    var fixa = $(".sheet__corner").offsetWidth;
-    var folga = Math.max(0, (box.clientWidth - fixa - col.offsetWidth) / 2);
-    box.scrollTo({ left: Math.max(0, col.offsetLeft - fixa - folga), behavior: suave && !semAnimacao ? "smooth" : "auto" });
+    var z = TelaCheia.zoom(); // na tela cheia, a planilha pode estar maior ou menor
+    var fixa = $(".sheet__corner").offsetWidth * z;
+    var folga = Math.max(0, (box.clientWidth - fixa - col.offsetWidth * z) / 2);
+    box.scrollTo({ left: Math.max(0, col.offsetLeft * z - fixa - folga), behavior: suave && !semAnimacao ? "smooth" : "auto" });
   }
 
   function escolherMes(m) {
@@ -300,6 +304,7 @@
   function mostrar(qual) {
     cenario = qual;
     sync();
+    TelaCheia.ajustar(true);
     rolarAteMes(false);
   }
 
@@ -309,6 +314,16 @@
     if (Sheet.pandemia()) cenario = "pandemia";
     root.innerHTML = html();
     sync();
+
+    // a planilha em tela cheia (tela-cheia.js), com o seletor de cenário junto
+    $("[data-expandir]").addEventListener("click", function () {
+      TelaCheia.abrir({
+        titulo: "Planilha mês a mês",
+        planilha: $("[data-scroll]"),
+        extras: [$("[data-seg]")],
+        botao: this
+      });
+    });
 
     root.addEventListener("click", function (e) {
       var b = e.target.closest("[data-passo]");

@@ -195,8 +195,9 @@ footer{color:var(--ink-soft)}
    coluna fixa), só de leitura. Rola pro lado dentro do cartão; na vertical,
    aparece inteira, sem uma rolagem dentro da outra no celular. */
 .folha{margin-top:14px;padding:18px}
-.folha__head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.folha__un{flex:none;font-size:12.5px;color:var(--ink-soft)}
+.folha__head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.folha__un{margin-top:1px;font-size:12.5px;line-height:1.35;color:var(--ink-soft)}
+.folha .tc-abrir .ico{width:16px;height:16px;color:var(--accent-ink)}
 .folha__scroll{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:14px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
 .folha__scroll:focus-visible{border-radius:14px}
 .folha__dica{margin-top:8px;font-size:12.5px;text-align:center;color:var(--ink-soft)}
@@ -228,6 +229,20 @@ footer{color:var(--ink-soft)}
 .sheet .sheet__row--saldo td{color:var(--pos-ink)}
 .sheet tr td.is-neg{color:var(--neg-ink)}
 .sheet .sheet__row--saldo td.is-neg{background:var(--neg-soft);color:var(--neg-ink)}
+/* em tela cheia (a janela é do tela-cheia.css): mais justa, com os meses
+   presos em cima e o saldo preso embaixo */
+.tc .sheet :is(th,td){padding:8px 9px}
+.tc .sheet td{min-width:0}
+.tc :is(.sheet__corner,.sheet__rowhead){width:148px;min-width:148px;max-width:148px}
+.tc .sheet thead th{position:sticky;top:0;z-index:3}
+.tc .sheet thead .sheet__corner{z-index:4}
+.tc .sheet thead .is-crise{background:color-mix(in srgb,var(--warm) 14%,var(--surface))}
+.tc .sheet__row--saldo > *{position:sticky;bottom:0;z-index:2;border-top:1px solid var(--line-strong)}
+.tc .sheet__row--saldo > th{z-index:3}
+.tc .seg{gap:3px;padding:3px}
+.tc .seg__opt span{min-height:42px;padding:3px 12px}
+.tc .is-baixa .seg__opt span{min-height:34px;padding:2px 10px;font-size:11.5px;line-height:1.2}
+.tc .is-baixa .seg__opt b{font-size:13px}
 /* a coluna do mês escolhido */
 .sheet td.is-sel{box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--ink) 6%,transparent)}
 .sheet thead th.is-sel{background:var(--ink);color:var(--surface)}
