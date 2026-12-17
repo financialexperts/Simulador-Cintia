@@ -94,6 +94,8 @@ A página abre numa tela de **Entrar / Criar conta**, a mesma do Simulador do ca
 
 A tela de entrar tem dois lados. Num fica a **capa**, que é só deste sistema: o nome, um título, uma frase, dois celulares com telas de verdade e uma figura. No outro, o **cartão de entrar**, igual em todos os sistemas. O visual é o `frontend/css/login.css`, uma **cópia idêntica em todos**: o que mudar num, copie pros outros. Os textos ficam nos `data-*` do `<section id="view-auth">`, no `index.html`, e as imagens, em `frontend/img/login/`: `cintia-…` (`-1` é o celular da frente, `-2` o de trás, cada um no claro e no escuro, e `-figura`). Os celulares são fotos das telas: se uma delas mudar muito, troque o arquivo por uma foto nova, com o mesmo nome e o mesmo tamanho.
 
+No topo da página fica o botão **Acessar outros sistemas**, que leva para a página com todos os sistemas da Financial Experts (https://financialexperts.github.io/). Na tela estreita ele encurta para "Outros sistemas" e, depois de entrar, fica só o ícone. O visual dele é o `frontend/css/outros-sistemas.css`, também uma cópia idêntica em todos.
+
 ### Onde fica guardado
 
 Na tabela **`worksheets`**, a mesma do Simulador do carro, da Calculadora custo por uso e do Milionário em 3 passos (já criada: **não precisa criar nada no Supabase**): uma linha por aluno e por folha, separadas pela coluna `sheet`. Aqui, `sheet` é **`simulador-cintia`**.
@@ -124,6 +126,7 @@ frontend/
   css/cintia.css                o visual que é só desta página
   img/                          logos, favicon e o rosto da Cíntia (dos slides da aula)
   css/login.css                 a tela de entrar (a mesma em todos os sistemas)
+  css/outros-sistemas.css       o botão Acessar outros sistemas (o mesmo em todos)
   img/login/                    as imagens da capa da tela de entrar
   img/link-*.jpg                a imagem da prévia do link (WhatsApp)
   js/config.js                  o projeto Supabase do login (o mesmo dos outros sistemas)
