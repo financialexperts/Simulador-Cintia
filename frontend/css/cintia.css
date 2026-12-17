@@ -1,0 +1,364 @@
+/* ---------- Simulador da Cíntia ---------- */
+/* A página do simulador: a abertura, as 2 abas (Compras e Fluxo de caixa) e a
+   pandemia. Vem depois do styles.css e usa as mesmas peças (cartões,
+   quadrinhos, botões, o login); aqui só fica o que é desta página. A planilha
+   é a do Fluxo de Caixa, em versão de leitura; o aviso de onde está guardado,
+   os números e a faixa escura são os do Simulador do carro. */
+
+/* As cores do saldo: --pos (sobrou) e --neg (ficou negativo). O par passa no
+   teste de contraste (3:1 com o cartão) nos dois temas; pra quem tem
+   daltonismo, o lado da linha do zero e o sinal de menos dizem a mesma coisa.
+   --pos-ink e --neg-ink são as versões pra texto (4,5:1). */
+:root{--wrap:1180px;--pos:#1F9D6B;--neg:#C0392B;--pos-ink:#1B6F65;--neg-ink:#B3322A;--neg-soft:#FBE9E7;--campo:color-mix(in srgb,var(--muted) 85%,var(--line-strong));--abas-h:60px}
+[data-theme="dark"]{--pos:#2BB57F;--neg:#E5554B;--pos-ink:var(--accent-ink);--neg-ink:#FF8A80;--neg-soft:color-mix(in srgb,var(--neg) 18%,var(--surface));--campo:var(--muted)}
+
+/* textos pequenos do styles.css, no tom que passa de 4,5:1 no tema claro */
+.intro__tag{color:var(--pos-ink)}
+footer{color:var(--ink-soft)}
+
+/* ---------- Os ícones que são só daqui ---------- */
+@keyframes ico-barras{from{stroke-dashoffset:10}to{stroke-dashoffset:0}}
+.fx.is-poked .ico--carrinho{animation:ico-slide-r .7s ease-in-out}
+.fx.is-poked .ico--tv .ico-antenna{animation:ico-tilt .7s ease}
+.fx.is-poked .ico--micro .ico-keys{animation:ico-pulse .45s ease 2}
+.fx.is-poked .ico--lavadora .ico-tambor{animation:ico-spin .9s cubic-bezier(.45,0,.2,1)}
+.fx.is-poked .ico--ar .ico-vento{animation:ico-drop .7s ease}
+.fx.is-poked .ico--barras .ico-barras{stroke-dasharray:10;animation:ico-barras .6s ease-out}
+.fx.is-poked .ico--engrenagem .ico-gira{animation:ico-spin .9s cubic-bezier(.45,0,.2,1)}
+
+/* ---------- A abertura ---------- */
+.caso{margin-top:32px;padding:26px 28px}
+.caso__top{display:flex;align-items:center;gap:18px}
+.caso__foto{flex:none;width:84px;height:84px;border-radius:50%;border:1px solid var(--line);background:var(--accent-soft);object-fit:cover;object-position:50% 20%}
+.caso__text{min-width:0}
+.caso h1{margin-top:8px;font-size:clamp(23px,3.6vw,36px);line-height:1.1}
+.caso .intro__lead{max-width:74ch}
+
+/* salário − gastos fixos = sobra */
+.conta{display:flex;align-items:center;gap:10px;max-width:560px;margin:18px 0 0}
+.conta__n{flex:1 1 0;min-width:0;padding:10px 12px 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.conta__rotulo{font-size:12.5px;line-height:1.3;color:var(--ink-soft);white-space:nowrap}
+.conta__valor{margin-top:2px;font-family:var(--ff-mono);font-size:18px;font-weight:600;line-height:1.25;white-space:nowrap}
+.conta__n--sobra{border-color:color-mix(in srgb,var(--accent-ink) 35%,var(--line));background:var(--accent-soft)}
+.conta__n--sobra p{color:var(--pos-ink)}
+.conta__op{flex:none;font-family:var(--ff-mono);font-size:18px;color:var(--ink-soft)}
+
+/* o que fazer, em 3 linhas */
+.csteps{display:grid;gap:6px;margin:18px 0 0;padding:0;list-style:none;counter-reset:passo}
+.csteps li{position:relative;padding-left:30px;font-size:14.5px;line-height:1.5;color:var(--ink-soft);counter-increment:passo}
+.csteps li::before{content:counter(passo);position:absolute;left:0;top:1px;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--accent-soft);font-family:var(--ff-mono);font-size:11px;font-weight:600;color:var(--pos-ink)}
+.csteps strong{font-weight:600;color:var(--ink)}
+
+/* ---------- As 2 abas ---------- */
+/* Só na tela estreita. Gruda embaixo da barra do topo, e embaixo do nome de
+   cada aba vai o resumo dela (o saldo muda enquanto o aluno escolhe). */
+.abas{display:none}
+
+.paineis{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;align-items:start;margin-top:30px}
+.painel{min-width:0}
+.painel__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;min-height:60px}
+.painel__head .invcard__sub{flex:1 1 100%;margin-top:0}
+.ver-fluxo{display:none}
+
+/* onde está guardado: na conta (verde), salvando, ou só neste navegador
+   (laranja, com o motivo no title) */
+.savestate{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface);box-shadow:var(--shadow-sm);font-size:12.5px;font-weight:500;line-height:1.3;color:var(--ink-soft);white-space:nowrap}
+.savestate:empty{display:none}
+.savestate .ico{flex:none;width:15px;height:15px}
+.savestate[data-state="cloud"]{border-color:color-mix(in srgb,var(--accent-ink) 35%,var(--line));color:var(--pos-ink)}
+.savestate[data-state="local"]{border-color:color-mix(in srgb,var(--warm) 45%,var(--line));color:color-mix(in srgb,var(--warm) 62%,var(--ink));cursor:help}
+.savestate:is([data-state="saving"],[data-state="loading"]) .ico-hands{animation:ico-spin 1.2s linear infinite}
+
+/* ---------- Compras: um cartão por item ---------- */
+.itens{display:grid;gap:14px;margin-top:12px}
+.item{padding:16px}
+.item__head{display:flex;align-items:center;gap:12px}
+.item__head > div{min-width:0}
+.item__nome{font-size:17.5px;line-height:1.2}
+.item__status{margin-top:2px;font-size:13px;line-height:1.35;color:var(--ink-soft)}
+.item.is-on .item__status{font-weight:500;color:var(--pos-ink)}
+.item.is-on .itile{--t:var(--accent-ink);--ts:var(--accent-soft)}
+
+/* as 4 formas de pagar, 2 a 2. O rádio fica por cima do cartãozinho
+   (invisível): o toque, o teclado (setas) e o leitor de tela são os do
+   próprio navegador. */
+.formas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0;margin:14px 0 0;padding:0;border:0}
+.forma{position:relative;display:flex;min-width:0}
+.forma input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.forma__card{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0;min-height:76px;padding:10px 12px;border:1.5px solid var(--campo);border-radius:12px;background:var(--surface);transition:border-color .15s,background .15s,box-shadow .15s,transform .3s var(--spring)}
+.forma__nome{padding-right:20px;font-size:13.5px;font-weight:600;line-height:1.3;color:var(--ink)}
+.forma__valor{font-family:var(--ff-mono);font-size:15px;font-weight:600;line-height:1.35;letter-spacing:-.02em;white-space:nowrap;color:var(--ink)}
+.forma__mes{font-family:var(--ff-body);font-size:12.5px;font-weight:500;letter-spacing:0;color:var(--ink-soft)}
+.forma__sub{margin-top:auto;font-size:12.5px;line-height:1.35;color:var(--ink-soft)}
+@media (hover:hover){.forma:not(.is-fora) input:not(:checked):hover + .forma__card{border-color:var(--accent-ink);background:color-mix(in srgb,var(--accent-ink) 4%,var(--surface))}}
+.forma input:checked + .forma__card{border-color:var(--accent-ink);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent-ink),var(--shadow-sm)}
+.forma input:checked + .forma__card :is(.forma__sub,.forma__mes){color:var(--pos-ink)}
+/* o escolhido ganha o check no canto */
+.forma input:checked + .forma__card::after{content:"";position:absolute;top:9px;right:9px;width:18px;height:18px;border-radius:50%;background:var(--accent) var(--badge-check) center/10px no-repeat;animation:badge-pop .35s var(--spring)}
+.forma input:focus-visible + .forma__card{outline:2px solid var(--focus);outline-offset:2px}
+.forma input:active + .forma__card{transform:scale(.98)}
+/* o que não cabe no saldo: apagado, mas o toque ainda explica por quê */
+.is-fora{cursor:help}
+.is-fora input{pointer-events:none}
+.forma.is-fora .forma__card{border-style:dashed;border-color:var(--line-strong);background:var(--surface-2)}
+.forma.is-fora :is(.forma__nome,.forma__valor){font-weight:500;color:var(--ink-soft)}
+.forma.is-fora .forma__sub{font-weight:500;color:var(--neg-ink)}
+
+/* por que não cabe */
+.aviso{display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding:9px 12px;border-radius:10px;background:var(--neg-soft);font-size:13px;line-height:1.45;color:var(--neg-ink)}
+.aviso::before{content:"";flex:none;width:14px;height:14px;margin-top:2px;background-color:currentColor;-webkit-mask:var(--icon-warning) center/contain no-repeat;mask:var(--icon-warning) center/contain no-repeat}
+
+/* o mês da compra (ou da 1ª parcela) */
+.quando{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.meses{min-width:0;margin:0 0 8px;padding:0;border:0}
+.meses__legend{margin-bottom:8px;padding:0;font-size:13.5px;font-weight:600;line-height:1.3}
+.meses__grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.meses.is-7 .meses__grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+.mes{position:relative;display:flex}
+.mes input{position:absolute;inset:-3px;width:auto;height:auto;margin:0;opacity:0;cursor:pointer}
+.mes__n{flex:1;display:grid;place-items:center;height:42px;border:1.5px solid var(--campo);border-radius:10px;background:var(--surface);font-family:var(--ff-mono);font-size:15px;font-weight:600;transition:border-color .15s,background .15s}
+@media (hover:hover){.mes:not(.is-fora) input:not(:checked):hover + .mes__n{border-color:var(--accent-ink);background:color-mix(in srgb,var(--accent-ink) 5%,var(--surface))}}
+.mes input:checked + .mes__n{border-color:var(--accent);background:var(--accent);color:var(--accent-contrast)}
+.mes input:focus-visible + .mes__n{outline:2px solid var(--focus);outline-offset:2px}
+.mes.is-fora .mes__n{border-style:dashed;border-color:var(--line-strong);background:linear-gradient(to top right,transparent calc(50% - .8px),var(--line-strong) calc(50% - .8px),var(--line-strong) calc(50% + .8px),transparent calc(50% + .8px)),var(--surface-2);font-weight:500;color:var(--ink-soft)}
+.quando__nota{font-size:12.5px;line-height:1.45;color:var(--ink-soft)}
+
+/* ---------- Fluxo de caixa ---------- */
+/* o plano (12 meses) / com a pandemia (26 meses) */
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:12px 0 0;padding:4px;border:1px solid var(--campo);border-radius:14px;background:var(--surface)}
+.seg__opt{position:relative;display:flex;min-width:0}
+.seg__opt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg__opt span{flex:1;display:grid;place-items:center;align-content:center;min-height:46px;padding:4px 8px;border-radius:10px;font-size:12.5px;line-height:1.3;text-align:center;color:var(--ink-soft);transition:background .15s,color .15s}
+.seg__opt b{display:block;font-weight:600;font-size:14px;color:var(--ink)}
+.seg__opt input:checked + span{background:var(--accent);color:var(--accent-contrast)}
+.seg__opt input:checked + span b{color:inherit}
+.seg__opt input:focus-visible + span{outline:2px solid var(--focus);outline-offset:1px}
+
+/* o que a pandemia fez: a faixa escura dos outros simuladores */
+.verdict{margin-top:14px;padding:18px 20px 20px;border-radius:16px;background:linear-gradient(100deg,#272259,#3A338A);color:#fff;scroll-margin-top:calc(var(--header-h) + var(--abas-h) + 16px)}
+.verdict:focus{outline:none}
+[data-theme="dark"] .verdict{background:linear-gradient(100deg,var(--line),var(--line-strong))}
+.verdict__tag{display:inline-flex;align-items:center;gap:6px;padding:4px 11px 4px 8px;border-radius:999px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);font-family:var(--ff-mono);font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.verdict__tag .ico{width:15px;height:15px}
+.verdict__title{margin-top:10px;font-family:var(--ff-display);font-weight:700;font-size:clamp(20px,2.6vw,25px);letter-spacing:-.02em;line-height:1.18;text-wrap:balance}
+.verdict__text{margin-top:6px;max-width:70ch;font-size:14.5px;line-height:1.55;color:rgba(255,255,255,.88)}
+.verdict__text strong{font-weight:700;color:#fff}
+
+/* os 4 números */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.stat{min-width:0;padding:13px 14px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow-sm)}
+.stat__label{font-size:13px;font-weight:600;line-height:1.3;color:var(--ink)}
+.stat__value{margin-top:4px;font-family:var(--ff-mono);font-size:18px;font-weight:600;line-height:1.25;letter-spacing:-.03em;white-space:nowrap;color:var(--ink)}
+.stat__how{margin-top:3px;font-size:12.5px;line-height:1.4;color:var(--ink-soft)}
+.stat--bom{border-color:color-mix(in srgb,var(--accent-ink) 30%,var(--line));background:color-mix(in srgb,var(--accent-ink) 7%,var(--surface))}
+.stat--bom .stat__value{color:var(--pos-ink)}
+.stat--ruim .stat__value{color:var(--neg-ink)}
+
+/* o aviso do plano */
+.nota{display:flex;align-items:flex-start;gap:9px;margin-top:10px;padding:11px 14px;border:1px solid color-mix(in srgb,var(--amber) 30%,var(--line));border-radius:12px;background:var(--amber-soft);font-size:13.5px;line-height:1.45;color:var(--ink)}
+.nota .ico{flex:none;width:18px;height:18px;margin-top:1px;color:var(--amber)}
+
+.bloco__titulo{font-size:16.5px;line-height:1.25}
+
+/* ---------- O gráfico ---------- */
+.grafico{margin-top:14px;padding:18px 18px 16px}
+/* o mês escolhido, com as setas */
+.leitura{display:flex;align-items:center;gap:10px;margin:12px 0 8px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.leitura__txt{flex:1;min-width:0;text-align:center}
+.leitura__mes{font-size:12.5px;font-weight:600;line-height:1.3;color:var(--ink-soft)}
+.leitura__saldo{font-family:var(--ff-mono);font-size:22px;font-weight:600;line-height:1.25;color:var(--pos-ink);white-space:nowrap}
+.leitura__saldo.is-neg{color:var(--neg-ink)}
+.leitura__sobra{font-size:12.5px;line-height:1.35;color:var(--ink-soft)}
+.leitura .iconbtn{width:44px;height:44px;border-radius:12px}
+.leitura .iconbtn:disabled{opacity:.35;cursor:default}
+.leitura .iconbtn .ico{width:20px;height:20px}
+.grafico__area{min-height:216px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.grafico__area svg{display:block}
+.grafico__area text{font-family:var(--ff-mono);font-size:11px;fill:var(--ink-soft)}
+.g-grade{stroke:var(--line);stroke-width:1}
+.g-zero{stroke:var(--ink-soft);stroke-width:1}
+.g-pos{fill:var(--pos)}
+.g-neg{fill:var(--neg)}
+.g-base{stroke:var(--ink-soft);stroke-width:2}
+.g-sel{fill:color-mix(in srgb,var(--ink) 9%,transparent)}
+.g-crise{fill:color-mix(in srgb,var(--warm) 15%,transparent)}
+.grafico__area .g-mes.is-sel{font-weight:600;fill:var(--ink)}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;padding:0;list-style:none;font-size:12.5px;line-height:1.4;color:var(--ink-soft)}
+.legenda li{display:flex;align-items:center;gap:7px}
+.legenda__cor{flex:none;width:11px;height:11px;border-radius:3px}
+.legenda__cor--pos{background:var(--pos)}
+.legenda__cor--neg{background:var(--neg)}
+.legenda__cor--base{width:14px;height:2px;border-radius:0;background:var(--ink-soft)}
+
+/* ---------- A planilha ---------- */
+/* a do Fluxo de Caixa (um gasto por linha, um mês por coluna, a primeira
+   coluna fixa), só de leitura. Rola pro lado dentro do cartão; na vertical,
+   aparece inteira, sem uma rolagem dentro da outra no celular. */
+.folha{margin-top:14px;padding:18px}
+.folha__head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.folha__un{flex:none;font-size:12.5px;color:var(--ink-soft)}
+.folha__scroll{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:14px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+.folha__scroll:focus-visible{border-radius:14px}
+.folha__dica{margin-top:8px;font-size:12.5px;text-align:center;color:var(--ink-soft)}
+/* com mouse, quem mostra que tem mais é a barra de rolagem */
+@media (hover:hover){.folha__dica{display:none}}
+/* position:relative: o rolarAteMes() mede as colunas a partir da tabela */
+.sheet{position:relative;border-collapse:separate;border-spacing:0}
+.sheet th,.sheet td{border-bottom:1px solid var(--line)}
+.sheet tr > * + *{border-left:1px solid var(--line)}
+.sheet tbody tr:last-child > *{border-bottom:0}
+.sheet thead th{padding:10px 12px;background:var(--surface-2);border-bottom-color:var(--line-strong);font-family:var(--ff-display);font-size:13.5px;font-weight:700;line-height:1.2;text-align:right;white-space:nowrap;cursor:pointer}
+.sheet thead .sheet__corner{text-align:left;cursor:default}
+.sheet td{min-width:92px;padding:10px 12px;background:var(--surface);font-family:var(--ff-mono);font-size:13px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;cursor:pointer}
+.sheet__corner,.sheet__rowhead{position:sticky;left:0;z-index:2;width:178px;min-width:178px;max-width:178px}
+.sheet__rowhead{padding:10px 12px;background:var(--surface);font-size:13.5px;font-weight:500;line-height:1.3;text-align:left}
+/* a sombra na borda da coluna fixa: diz que tem mais coisa embaixo dela */
+.sheet__corner::after,.sheet__rowhead::after{content:"";position:absolute;top:0;right:-7px;bottom:0;width:6px;background:linear-gradient(90deg,rgba(39,34,89,.09),transparent);pointer-events:none}
+[data-theme="dark"] :is(.sheet__corner,.sheet__rowhead)::after{background:linear-gradient(90deg,rgba(0,0,0,.4),transparent)}
+.sheet__sub{display:block;font-family:var(--ff-body);font-size:12px;font-weight:400;line-height:1.3;color:var(--ink-soft)}
+.sheet__nada{color:var(--ink-soft)}
+.sheet tr .is-crise{background:color-mix(in srgb,var(--warm) 11%,var(--surface))}
+.sheet .sheet__row--receita > *{background:var(--accent-soft)}
+.sheet__row--receita th{font-weight:600}
+.sheet__row--receita > *,.sheet__row--total > *{border-bottom-color:var(--line-strong)}
+.sheet .sheet__row--juros td:not(:has(.sheet__nada)){color:var(--neg-ink)}
+.sheet .sheet__row--total > *{border-top:1px solid var(--line-strong);background:var(--surface-2);font-weight:600}
+.sheet__row--sobra > *{font-weight:500}
+.sheet .sheet__row--saldo > *{background:color-mix(in srgb,var(--accent-ink) 8%,var(--surface));font-weight:700}
+.sheet .sheet__row--saldo td{color:var(--pos-ink)}
+.sheet tr td.is-neg{color:var(--neg-ink)}
+.sheet .sheet__row--saldo td.is-neg{background:var(--neg-soft);color:var(--neg-ink)}
+/* a coluna do mês escolhido */
+.sheet td.is-sel{box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--ink) 6%,transparent)}
+.sheet thead th.is-sel{background:var(--ink);color:var(--surface)}
+.sheet thead th.is-sel .sheet__sub{color:inherit}
+
+/* ---------- Os 2 cenários da aula ---------- */
+.cenarios{margin-top:14px;padding:0 18px}
+.cenarios summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px;font-family:var(--ff-display);font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.25;cursor:pointer;list-style:none}
+.cenarios summary::-webkit-details-marker{display:none}
+.cenarios summary::after{content:"";flex:none;width:16px;height:16px;background-color:var(--ink-soft);-webkit-mask:var(--icon-chevron) center/contain no-repeat;mask:var(--icon-chevron) center/contain no-repeat;transform:rotate(90deg);transition:transform .25s}
+.cenarios[open] summary::after{transform:rotate(-90deg)}
+.comp{width:100%;border-collapse:collapse;font-size:13.5px}
+.comp th,.comp td{padding:10px 8px;border-top:1px solid var(--line);text-align:right;vertical-align:middle}
+.comp th:first-child{padding-left:0;text-align:left}
+.comp td:last-child,.comp th:last-child{padding-right:0}
+.comp thead th{font-size:12.5px;font-weight:500;line-height:1.3;vertical-align:bottom;color:var(--ink-soft)}
+.comp tbody th{font-weight:500;line-height:1.3}
+.comp td{font-family:var(--ff-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.comp .is-aluno > *{font-weight:700}
+.comp__nota{padding:10px 0 16px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.45;color:var(--ink-soft)}
+
+/* a lição */
+.takeaway{display:flex;align-items:flex-start;gap:10px;margin-top:14px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--amber) 30%,var(--line));border-radius:12px;background:var(--amber-soft);font-size:14.5px;line-height:1.5;color:var(--ink)}
+.takeaway .ico{flex:none;width:20px;height:20px;color:var(--amber)}
+.takeaway strong{font-weight:600}
+
+/* ---------- O pé: recomeçar e o botão do professor ---------- */
+.pe{display:flex;align-items:center;justify-content:flex-end;gap:6px 14px;margin-top:26px}
+.pe .btn{flex:0 0 auto;padding:11px 18px}
+.professor{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:0;border-radius:10px;background:none;font-size:13px;color:var(--ink-soft);cursor:pointer}
+.professor .ico{width:15px;height:15px}
+@media (hover:hover){.professor:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}}
+
+/* ---------- A janela (a surpresa e as confirmações) ---------- */
+.com-dialog{overflow:hidden}
+.dialog{width:calc(100% - 32px);max-width:430px;max-height:calc(100dvh - 32px);margin:auto;padding:0;overflow:auto;color:var(--ink)}
+.dialog[open]{animation:dialogIn .25s cubic-bezier(.16,1,.3,1)}
+@keyframes dialogIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.dialog::backdrop{background:rgba(15,12,41,.5)}
+[data-theme="dark"] .dialog::backdrop{background:rgba(0,0,0,.66)}
+.dialog__in{padding:22px}
+.dialog__title{font-size:19px;line-height:1.25}
+.dialog__msg{display:grid;gap:12px;margin-top:8px;font-size:14.5px;line-height:1.5;color:var(--ink-soft)}
+.dialog__msg strong{font-weight:600;color:var(--ink)}
+.dialog__actions{display:flex;gap:10px;margin-top:20px}
+.btn--danger{border-color:var(--neg);background:var(--neg);color:#fff}
+[data-theme="dark"] .btn--danger{color:#111113}
+.dialog--surpresa .dialog__in{padding-top:26px;text-align:center}
+.dialog--surpresa .dialog__icon{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:var(--neg-soft);color:var(--neg-ink)}
+.dialog--surpresa .dialog__icon .ico{width:36px;height:36px;animation:ico-tilt .9s ease .15s 2}
+.dialog--surpresa .dialog__title{font-size:27px}
+.dialog--surpresa .dialog__actions{flex-direction:column-reverse}
+.dialog--surpresa .dialog__actions .btn--ghost{border-color:transparent;background:none}
+.queda{padding:12px 14px;border-radius:12px;background:var(--neg-soft);color:var(--neg-ink);font-weight:500}
+.queda__valor{margin-top:2px;font-family:var(--ff-mono);font-size:20px;font-weight:600;white-space:nowrap}
+
+/* ---------- Responsive ---------- */
+/* no computador, o que fazer fica ao lado do caso */
+@media (min-width:960px){
+  .caso{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,350px);column-gap:44px}
+  .caso .csteps{grid-column:2;grid-row:1 / span 3;align-self:center;gap:12px;margin:0;padding:6px 0 6px 32px;border-left:1px solid var(--line)}
+}
+@media (max-width:1140px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* uma aba por vez */
+@media (max-width:959px){
+  .abas{position:sticky;top:var(--header-h);z-index:15;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:16px -6px 0;padding:6px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);box-shadow:var(--shadow)}
+  .aba{display:grid;place-content:center;justify-items:center;gap:1px;min-width:0;min-height:50px;padding:5px 6px;border:0;border-radius:13px;background:none;color:var(--ink-soft);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
+  .aba__nome{display:flex;align-items:center;gap:7px;font-family:var(--ff-display);font-size:15px;font-weight:700;letter-spacing:-.01em;line-height:1.2;white-space:nowrap;color:var(--ink)}
+  .aba__nome .ico{width:17px;height:17px}
+  .aba__sub{font-family:var(--ff-mono);font-size:12px;line-height:1.3;letter-spacing:-.02em;white-space:nowrap}
+  .aba[aria-selected="true"]{background:var(--accent);color:var(--accent-contrast)}
+  .aba[aria-selected="true"] .aba__nome{color:inherit}
+  .paineis{grid-template-columns:minmax(0,1fr);margin-top:18px}
+  .painel.is-off{display:none}
+  .painel__head{min-height:0}
+  .ver-fluxo{display:flex;width:100%;margin-top:14px}
+}
+/* no tablet, os itens 2 a 2 e os números numa linha só */
+@media (min-width:700px) and (max-width:959px){
+  .itens{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .stat__value{font-size:16.5px}
+}
+@media (max-width:720px){
+  .caso{margin-top:16px;padding:18px 16px}
+  .caso__top{gap:14px}
+  .caso__foto{width:66px;height:66px}
+  .caso .card__kicker{font-size:10.5px;letter-spacing:.09em}
+  .conta{gap:6px;margin-top:14px}
+  .conta__n{padding:8px 9px 9px}
+  .conta__rotulo{font-size:12px;letter-spacing:-.01em}
+  .conta__valor{font-size:15px;letter-spacing:-.03em}
+  .conta__op{font-size:15px}
+  .csteps{margin-top:14px}
+  .csteps li{font-size:14px}
+  .item{padding:14px}
+  .grafico{padding:16px 12px 14px}
+  .folha{padding:16px 12px 14px}
+  .sheet__corner,.sheet__rowhead{width:128px;min-width:128px;max-width:128px}
+  .sheet__rowhead,.sheet thead th,.sheet td{padding:9px 10px}
+  .sheet__rowhead{font-size:13px}
+  .sheet td{min-width:84px}
+  .cenarios{padding:0 14px}
+  .comp{font-size:13px}
+  .comp th,.comp td{padding:9px 6px}
+  .verdict{padding:16px}
+  .pe{flex-direction:column}
+  .pe .btn{width:100%;padding:13px 14px}
+}
+@media (max-width:380px){
+  .forma__card{padding:9px 9px}
+  .forma__valor{font-size:14.5px}
+  .meses__grid{gap:5px}
+  .stat{padding:11px 11px 12px}
+  .stat__value{font-size:16.5px}
+  .conta__n{padding:8px 7px 9px}
+  .conta__rotulo{font-size:11px}
+  .conta__valor{font-size:14px}
+  .aba__nome{font-size:14px;gap:5px}
+  .aba__sub{font-size:11.5px}
+}
+/* os celulares mais estreitos (320px): as 3 caixas da conta mais justas */
+@media (max-width:345px){
+  .caso{padding:16px 13px}
+  .conta{gap:3px}
+  .conta__n{padding:7px 6px 8px}
+  .conta__rotulo{font-size:10.5px}
+  .conta__valor{font-size:13px}
+  .comp{font-size:12.5px}
+  .comp thead th{font-size:12px}
+  .comp th,.comp td{padding:9px 4px}
+}

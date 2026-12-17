@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador da Cíntia - Financial Experts</title>
+<meta name="description" content="Ajude a Cíntia a fazer as compras: escolha o que ela compra, como ela paga e em qual mês, e veja o que acontece com o fluxo de caixa dela.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F7F7FA" id="meta-theme-color">
+<link rel="icon" type="image/png" href="frontend/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="frontend/css/styles.css">
+<link rel="stylesheet" href="frontend/css/cintia.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar__in">
+    <a class="brand" href="index.html" aria-label="Recarregar a página">
+      <img class="brand__logo brand__logo--light" src="frontend/img/finexperts-preto.png" alt="Financial Experts">
+      <img class="brand__logo brand__logo--dark" src="frontend/img/financial-experts-branco.png" alt="Financial Experts">
+    </a>
+    <span class="brand__sep" aria-hidden="true"></span>
+    <p class="topbar__title"><span data-icon="carrinho"></span><span class="topbar__text">Simulador da Cíntia</span></p>
+
+    <!-- quem entrou e o botão de sair (session.js) -->
+    <div class="userbox" id="userbox" hidden>
+      <span class="userbox__name" id="userbox-name"></span>
+      <button class="btn btn--ghost glass btn--sm" id="btn-logout" type="button">Sair</button>
+    </div>
+
+    <button class="iconbtn glass" id="tema" type="button" aria-label="Alternar tema claro e escuro" title="Alternar tema claro e escuro">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ O LOGIN ============ -->
+  <!-- até alguém entrar, o session.js mostra uma destas telas no lugar do
+       simulador; a de entrar / criar conta é montada pelo auth.js -->
+  <section id="view-loading" class="loading">
+    <div class="spinner" aria-hidden="true"></div>
+    <p>Carregando…</p>
+  </section>
+  <section id="view-setup" class="panel" hidden></section>
+  <section id="view-auth" class="panel auth" hidden></section>
+
+  <div id="view-app" hidden>
+
+  <!-- ============ A ABERTURA ============ -->
+  <section class="card caso" aria-labelledby="caso-title">
+    <div class="caso__top">
+      <img class="caso__foto" src="frontend/img/cintia.png" alt="" width="410" height="391">
+      <div class="caso__text">
+        <p class="card__kicker intro__tag"><span data-icon="carrinho"></span>O caso da Cíntia</p>
+        <h1 id="caso-title">O que a Cíntia pode comprar?</h1>
+      </div>
+    </div>
+    <p class="intro__lead">Ela quer 4 coisas para a casa, mas o dinheiro que sobra no mês é pouco. Escolha o que comprar, como pagar e em qual mês, e veja o que acontece com o saldo dela.</p>
+
+    <!-- salário − gastos fixos = sobra (os valores vêm do cintia.js) -->
+    <div class="conta">
+      <div class="conta__n"><p class="conta__rotulo">Salário</p><p class="conta__valor" data-conta="salario"></p></div>
+      <span class="conta__op" aria-hidden="true">−</span>
+      <div class="conta__n"><p class="conta__rotulo">Gastos fixos</p><p class="conta__valor" data-conta="fixos"></p></div>
+      <span class="conta__op" aria-hidden="true">=</span>
+      <div class="conta__n conta__n--sobra"><p class="conta__rotulo">Sobra/mês</p><p class="conta__valor" data-conta="sobra"></p></div>
+    </div>
+
+    <ol class="csteps" aria-label="Como usar">
+      <li><strong>Fluxo de caixa:</strong> veja o dinheiro dela nos 12 meses.</li>
+      <li><strong>Compras:</strong> escolha os itens, a forma de pagamento e o mês.</li>
+      <li>Volte ao fluxo e confira o total pago e o saldo.</li>
+    </ol>
+  </section>
+
+  <!-- ============ AS 2 ABAS ============ -->
+  <!-- no celular, uma aba por vez (a barra gruda embaixo do topo); no
+       computador, as duas ficam lado a lado e a barra some -->
+  <div class="abas" id="abas" role="tablist" aria-label="Compras ou fluxo de caixa">
+    <button class="aba fx" type="button" role="tab" id="aba-compras" data-aba="compras" aria-controls="painel-compras" aria-selected="true">
+      <span class="aba__nome"><span data-icon="carrinho"></span>Compras</span>
+      <span class="aba__sub" data-sub="compras"></span>
+    </button>
+    <button class="aba fx" type="button" role="tab" id="aba-fluxo" data-aba="fluxo" aria-controls="painel-fluxo" aria-selected="false" tabindex="-1">
+      <span class="aba__nome"><span data-icon="barras"></span>Fluxo de caixa</span>
+      <span class="aba__sub" data-sub="fluxo"></span>
+    </button>
+  </div>
+
+  <div class="paineis">
+
+    <!-- ---- compras (compras-view.js) ---- -->
+    <section class="painel painel--compras" id="painel-compras" role="tabpanel" aria-labelledby="aba-compras">
+      <div class="painel__head">
+        <h2 class="invcard__title">Compras</h2>
+        <!-- onde está guardado (cintia-app.js / sync.js) -->
+        <p class="savestate" id="c-save"></p>
+        <p class="invcard__sub">Escolha como a Cíntia vai comprar cada item.</p>
+      </div>
+      <div class="itens" id="c-itens"></div>
+      <button class="btn btn--primary glass ver-fluxo fx" type="button" id="btn-ver-fluxo"><span data-icon="barras"></span>Ver o fluxo de caixa</button>
+    </section>
+
+    <!-- ---- fluxo de caixa (fluxo-view.js) ---- -->
+    <section class="painel painel--fluxo is-off" id="painel-fluxo" role="tabpanel" aria-labelledby="aba-fluxo"></section>
+
+  </div>
+
+  <!-- o "Professor" revela a pandemia, na hora em que o slide pede -->
+  <div class="pe">
+    <button class="btn btn--ghost glass fx" type="button" id="btn-clear"><span data-icon="lixeira"></span>Apagar e começar de novo</button>
+    <button class="professor fx" type="button" id="btn-professor"><span data-icon="engrenagem"></span><span data-professor-txt>Professor</span></button>
+  </div>
+
+  <p class="sr-only" id="c-live" aria-live="polite"></p>
+
+  </div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>As suas escolhas ficam guardadas na sua conta.</p>
+    <p>Copyright © 2026 Financial Experts.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="frontend/js/config.js"></script>
+<script src="frontend/js/supabaseClient.js"></script>
+<!-- os dados vêm antes: os módulos do frontend leem deles assim que carregam -->
+<script src="backend/js/cintia.js"></script>
+<script src="frontend/js/format.js"></script>
+<script src="frontend/js/icons.js"></script>
+<script src="frontend/js/sheet.js"></script>
+<script src="frontend/js/sync.js"></script>
+<script src="frontend/js/dialog.js"></script>
+<script src="frontend/js/chart.js"></script>
+<script src="frontend/js/compras-view.js"></script>
+<script src="frontend/js/fluxo-view.js"></script>
+<script src="frontend/js/auth.js"></script>
+<script src="frontend/js/google-auth.js"></script>
+<script src="frontend/js/ui.js"></script>
+<script src="frontend/js/session.js"></script>
+<script src="frontend/js/cintia-app.js"></script>
+</body>
+</html>
